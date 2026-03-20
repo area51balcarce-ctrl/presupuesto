@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>AREA 51 - Presupuesto</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #40005f, #05010a 60%, #020006);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 0 25px rgba(0, 230, 118, 0.4);
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .header img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .header-title h1 {
+      margin: 0;
+      font-size: 17px;
+    }
+    .header-title small {
+      font-size: 11px;
+      color: #666;
+    }
+    label {
+      font-size: 13px;
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      color: #222;
+    }
+    input, textarea, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+    .orden-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .orden-row input {
+      flex: 1;
+    }
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #fff;
+      background: linear-gradient(90deg, #00e676, #25d366);
+      box-shadow: 0 0 10px rgba(0, 230, 118, 0.6);
+      white-space: nowrap;
+    }
+    .btn-whatsapp {
+      width: 100%;
+      margin-top: 16px;
+      font-size: 14px;
+      padding: 11px 18px;
+    }
+    .status {
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .status.ok {
+      color: #0a8f3c;
+    }
+    .status.error {
+      color: #c62828;
+    }
+    .row-2 {
+      display: flex;
+      gap: 8px;
+    }
+    .row-2 > div {
+      flex: 1;
+    }
+
+    .transferencia-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #f0fff4;
+      border: 1px solid #a5d6a7;
+      font-size: 12px;
+      color: #1b5e20;
+    }
+    .transferencia-box strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .btn-copy {
+      margin-top: 8px;
+      border-radius: 999px;
+      border: none;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #00c853;
+      color: #fff;
+      box-shadow: 0 0 6px rgba(0, 200, 83, 0.6);
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <img src="https://i.imgur.com/qW3bMA7.jpeg" alt="Logo AREA 51" />
+    <div class="header-title">
+      <h1>AREA 51 - Presupuesto</h1>
+      <small>Cargá el N° de orden para ver los datos del cliente.</small>
+    </div>
+  </div>
+
+  <!-- N° de orden -->
+  <label>N° de Orden</label>
+  <div class="orden-row">
+    <input id="ordenId" type="text" placeholder="Ej: A51-2025-11-19-0010" />
+    <button class="btn" id="btnCargar">Cargar</button>
+  </div>
+  <div id="estadoCarga" class="status"></div>
+
+  <!-- Datos del cliente -->
+  <label>Nombre del Cliente</label>
+  <input id="nombreCliente" type="text" />
+
+  <label>Teléfono</label>
+  <input id="telefonoCliente" type="text" />
+
+  <label>Equipo</label>
+  <input id="equipoCliente" type="text" />
+
+  <div class="row-2">
+    <div>
+      <label>Modelo</label>
+      <input id="modeloCliente" type="text" />
+    </div>
+    <div>
+      <label>Estado físico</label>
+      <input id="estadoFisicoCliente" type="text" />
+    </div>
+  </div>
+
+  <!-- Medio de pago elegido por el cliente (viene de Sheets) -->
+  <label>Medio de pago (cliente)</label>
+  <input id="medioPagoOrden" type="text" readonly />
+
+  <label>Problema reportado</label>
+  <textarea id="problemaCliente"></textarea>
+
+  <label>Detalle que dejó el cliente</label>
+  <textarea id="detalleCliente"></textarea>
+
+  <!-- Presupuesto -->
+  <label>Trabajo a realizar</label>
+  <textarea id="trabajoRealizar"></textarea>
+
+  <div class="row-2">
+    <div>
+      <label>Costo total</label>
+      <input id="costoServicio" type="number" />
+    </div>
+    <div>
+      <label>Forma de pago</label>
+      <select id="formaPago">
+        <option value="">Seleccionar...</option>
+        <option value="Transferencia">Transferencia</option>
+        <option value="Efectivo">Efectivo</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Bloque visible solo si se elige Transferencia -->
+  <div id="transferenciaInfo" class="transferencia-box" style="display:none;">
+    <strong>💳 Datos para transferencia</strong>
+    <div>Alias: <b>kevinebraim.mp</b></div>
+    <div>CBU: <b>0000003100076313168258</b></div>
+    <div>Titular: <b>Kevin Alex Ebraim Riccillo</b></div>
+    <div>Banco: <b>Mercado Pago</b></div>
+    <button type="button" class="btn-copy" id="btnCopiar">
+      Copiar alias y CBU 📋
+    </button>
+  </div>
+
+  <label>Nota adicional de garantía (opcional)</label>
+  <textarea id="notaGarantia"></textarea>
+
+  <button class="btn btn-whatsapp" id="btnEnviar">Enviar presupuesto por WhatsApp</button>
+</div>
+
+<script>
+// URL /exec de tu WebApp de Google Apps Script
+const API_URL =
+  "https://script.google.com/macros/s/AKfycbwtLCKoaMMRdradoAmuOFJ60BfCTHN2OMZpHtYUd5cf39YNdE_U9B8hUXjogIGp9DnPLg/exec";
+
+// Datos fijos de transferencia
+const ALIAS   = "kevinebraim.mp";
+const CBU     = "0000003100076313168258";
+const TITULAR = "Kevin Alex Ebraim Riccillo";
+const BANCO   = "Mercado Pago";
+
+// Campos
+const ordenIdInput       = document.getElementById("ordenId");
+const estadoCargaDiv     = document.getElementById("estadoCarga");
+
+const nombreInput        = document.getElementById("nombreCliente");
+const telefonoInput      = document.getElementById("telefonoCliente");
+const equipoInput        = document.getElementById("equipoCliente");
+const modeloInput        = document.getElementById("modeloCliente");
+const estadoInput        = document.getElementById("estadoFisicoCliente");
+
+const problemaInput      = document.getElementById("problemaCliente");
+const detalleInput       = document.getElementById("detalleCliente");
+
+const trabajoInput       = document.getElementById("trabajoRealizar");
+const costoInput         = document.getElementById("costoServicio");
+const pagoInput          = document.getElementById("formaPago");
+const garantiaExtraInput = document.getElementById("notaGarantia");
+
+const transferenciaInfoDiv = document.getElementById("transferenciaInfo");
+const btnCopiar = document.getElementById("btnCopiar");
+
+// Medio de pago del cliente (desde Sheets)
+const medioPagoOrdenInput = document.getElementById("medioPagoOrden");
+
+// acá guardamos el link WhatsApp que viene de la hoja (columna K)
+let linkWaOrden = "";
+
+// Mostrar / ocultar bloque de transferencia según selección
+function actualizarVistaTransferencia() {
+  if (pagoInput.value === "Transferencia") {
+    transferenciaInfoDiv.style.display = "block";
+  } else {
+    transferenciaInfoDiv.style.display = "none";
+  }
+}
+pagoInput.addEventListener("change", actualizarVistaTransferencia);
+
+// Botón copiar alias + CBU
+btnCopiar.addEventListener("click", async () => {
+  const texto = `Alias: ${ALIAS}\nCBU: ${CBU}\nTitular: ${TITULAR}\nBanco: ${BANCO}`;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(texto);
+      alert("Datos de transferencia copiados al portapapeles ✅");
+    } else {
+      const temp = document.createElement("textarea");
+      temp.value = texto;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      alert("Datos de transferencia copiados al portapapeles ✅");
+    }
+  } catch (e) {
+    console.error(e);
+    alert("No se pudieron copiar los datos. Podés copiarlos manualmente.");
+  }
+});
+
+// Cargar datos de la orden (usa doGet con ?ordenId en codigo.gs)
+async function cargarOrdenDesdeSheets() {
+  const ordenId = ordenIdInput.value.trim();
+  if (!ordenId) {
+    estadoCargaDiv.textContent = "Ingresá un N° de orden.";
+    estadoCargaDiv.className = "status error";
+    return;
+  }
+
+  estadoCargaDiv.textContent = "Cargando datos...";
+  estadoCargaDiv.className = "status";
+
+  try {
+    const res = await fetch(API_URL + "?ordenId=" + encodeURIComponent(ordenId));
+    const data = await res.json();
+
+    if (!data.ok) {
+      estadoCargaDiv.textContent = "Orden no encontrada.";
+      estadoCargaDiv.className = "status error";
+      return;
+    }
+
+    nombreInput.value   = data.nombre   || "";
+    telefonoInput.value = data.telefono || "";
+    equipoInput.value   = data.equipo   || "";
+    modeloInput.value   = data.modelo   || "";
+    estadoInput.value   = data.estado   || "";
+    problemaInput.value = data.problema || "";
+    detalleInput.value  = data.detalle  || "";
+    medioPagoOrdenInput.value = data.medioPago || "";
+
+    linkWaOrden = (data.linkWa || "").trim();
+
+    estadoCargaDiv.textContent = "Orden cargada correctamente.";
+    estadoCargaDiv.className = "status ok";
+
+  } catch (err) {
+    console.error(err);
+    estadoCargaDiv.textContent = "Error al conectar.";
+    estadoCargaDiv.className = "status error";
+  }
+}
+
+document.getElementById("btnCargar").addEventListener("click", cargarOrdenDesdeSheets);
+
+// Enviar por WA usando link de la hoja + info del presupuesto
+function enviarPorWhatsApp() {
+  if (!linkWaOrden) {
+    alert("Esta orden no tiene link de WhatsApp en la columna K de la hoja 'Ordenes'.");
+    return;
+  }
+
+  try {
+    const url = new URL(linkWaOrden);
+    const phone = url.searchParams.get("phone") || "";
+    const baseText = url.searchParams.get("text") || "";
+
+    const pagoSeleccionado = pagoInput.value || "-";
+    const textoCosto = costoInput.value ? "$" + costoInput.value : "-";
+
+    let bloqueCosto = "";
+    if (pagoSeleccionado === "Transferencia") {
+      bloqueCosto =
+        "💵 Costo total del servicio: " + textoCosto + "\n" +
+        "💳 Forma de pago: Transferencia\n\n" +
+        "🏦 DATOS PARA TRANSFERENCIA\n" +
+        "Alias: " + ALIAS + "\n" +
+        "CBU: " + CBU + "\n" +
+        "Titular: " + TITULAR + "\n" +
+        "Banco: " + BANCO + "\n\n" +
+        "📸 Por favor enviame el comprobante de la transferencia.\n" +
+        "✅ Una vez abonado, comenzamos la reparación.";
+    } else if (pagoSeleccionado === "Efectivo") {
+      bloqueCosto =
+        "💵 Costo total del servicio: " + textoCosto + "\n" +
+        "💳 Forma de pago: Efectivo";
+    } else {
+      bloqueCosto =
+        "💵 Costo total del servicio: " + textoCosto + "\n" +
+        "💳 Forma de pago: " + (pagoSeleccionado || "-");
+    }
+
+    const extra =
+      "\n\n" +
+      "🧾 Orden: " + ordenIdInput.value + "\n" +
+      "👤 Cliente: " + nombreInput.value + "\n" +
+      "📞 Teléfono: " + telefonoInput.value + "\n" +
+      "🎮 Equipo: " + equipoInput.value + " " + modeloInput.value + "\n" +
+      "🔍 Estado físico reportado: " + estadoInput.value + "\n" +
+      "💳 Medio de pago del cliente: " + (medioPagoOrdenInput.value || "-") + "\n\n" +
+      "⚠️ Problema reportado:\n" +
+      problemaInput.value + "\n\n" +
+      "📝 Detalle que dejaste:\n" +
+      detalleInput.value + "\n\n" +
+      "🔧 Trabajo a realizar:\n" +
+      trabajoInput.value + "\n\n" +
+      bloqueCosto + "\n\n" +
+      "🛡️ CONDICIONES DE GARANTÍA:\n" +
+      "La garantía cubre únicamente la reparación realizada y no incluye nuevos golpes, líquidos 💧 o manipulaciones de terceros, ni la ruptura de la etiqueta de seguridad 🔒.\n\n" +
+      "🗒️ Nota adicional:\n" +
+      (garantiaExtraInput.value || "-");
+
+    const finalText = baseText + extra;
+
+    const finalUrl =
+      "https://api.whatsapp.com/send?phone=" +
+      encodeURIComponent(phone) +
+      "&text=" +
+      encodeURIComponent(finalText);
+
+    // Abre WhatsApp
+    window.open(finalUrl, "_blank");
+
+    // Marcar en Sheets que se envió el presupuesto (columna M = ENVIADO)
+    fetch(
+      API_URL +
+        "?marcarEnviado=1&ordenId=" +
+        encodeURIComponent(ordenIdInput.value)
+    )
+      .then(() => {
+        console.log("Presupuesto marcado como ENVIADO en Sheets");
+      })
+      .catch((err) => {
+        console.error("Error marcando presupuesto enviado:", err);
+      });
+
+  } catch (e) {
+    console.error(e);
+    window.open(linkWaOrden, "_blank");
+  }
+}
+
+document.getElementById("btnEnviar").addEventListener("click", enviarPorWhatsApp);
+</script>
+
+</body>
+</html>
